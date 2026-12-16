@@ -17,6 +17,10 @@ public class MainFrame extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 	private JPanel contentPane;
+	private JMenuBar menuBar;
+	private JMenu mnFile, mnGame, mnConfig, mnNewGame;
+	private JMenuItem mntmGame8x8, mntmGame16x16, mntmGame24x24, mntmPlay, mntmStop;
+	private JMenuItem mntmLoad, mntmSave, mntmExit, mntmBackground, mntmForeground;
 
 	public static void main(String[] args) {
 		EventQueue.invokeLater(new Runnable() {
@@ -31,65 +35,56 @@ public class MainFrame extends JFrame {
 		});
 	}
 
+	private void configMenuBar() {
+		menuBar = new JMenuBar();
+		menuBar.setFont(new Font("Segoe UI", Font.BOLD, 14));
+		setJMenuBar(menuBar);
+
+		mnFile = new JMenu("File");
+		mnGame = new JMenu("Game");
+		mnConfig = new JMenu("Config");
+		mnNewGame = new JMenu("New");
+
+		menuBar.add(mnFile);
+		menuBar.add(mnGame);
+		menuBar.add(mnConfig);
+
+		mntmLoad = new JMenuItem("Load");
+		mntmSave = new JMenuItem("Save");
+		mntmExit = new JMenuItem("Exit");
+		mnFile.add(mntmLoad);
+		mnFile.add(mntmSave);
+		mnFile.add(mntmExit);
+
+		mntmGame8x8 = new JMenuItem("8x8");
+		mntmGame16x16 = new JMenuItem("16x16");
+		mntmGame24x24 = new JMenuItem("24x24");
+		mnGame.add(mnNewGame);
+		mnNewGame.add(mntmGame8x8);
+		mnNewGame.add(mntmGame16x16);
+		mnNewGame.add(mntmGame24x24);
+
+		mntmPlay = new JMenuItem("Play");
+		mntmStop = new JMenuItem("Stop");
+		mnGame.add(mntmPlay);
+		mnGame.add(mntmStop);
+
+		mntmBackground = new JMenuItem("Background");
+		mntmForeground = new JMenuItem("Foreground");
+		mnConfig.add(mntmForeground);
+		mnConfig.add(mntmBackground);
+	}
+	
 	public MainFrame() {
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
-		
-		JMenuBar menuBar = new JMenuBar();
-		menuBar.setFont(new Font("Segoe UI", Font.BOLD, 12));
-		setJMenuBar(menuBar);
-		
-		JMenu mnNewMenu = new JMenu("File");
-		menuBar.add(mnNewMenu);
-		
-		JMenuItem mntmNewMenuItem = new JMenuItem("Load");
-		mnNewMenu.add(mntmNewMenuItem);
-		
-		JMenuItem mntmNewMenuItem_1 = new JMenuItem("Save");
-		mnNewMenu.add(mntmNewMenuItem_1);
-		
-		JMenuItem mntmNewMenuItem_2 = new JMenuItem("Exit");
-		mnNewMenu.add(mntmNewMenuItem_2);
-		
-		JMenu mnNewMenu_1 = new JMenu("Game");
-		menuBar.add(mnNewMenu_1);
-		
-		JMenuItem mntmNewMenuItem_3 = new JMenuItem("Play");
-		mnNewMenu_1.add(mntmNewMenuItem_3);
-		
-		JMenuItem mntmNewMenuItem_4 = new JMenuItem("Stop");
-		mnNewMenu_1.add(mntmNewMenuItem_4);
-		
-		JMenuItem mntmNewMenuItem_5 = new JMenuItem("Clear");
-		mnNewMenu_1.add(mntmNewMenuItem_5);
-		
-		JMenu mnNewMenu_2 = new JMenu("Config");
-		menuBar.add(mnNewMenu_2);
-		
-		JMenu mnNewMenu_3 = new JMenu("Size");
-		mnNewMenu_2.add(mnNewMenu_3);
-		
-		JMenuItem mntmNewMenuItem_6 = new JMenuItem("8x8");
-		mnNewMenu_3.add(mntmNewMenuItem_6);
-		
-		JMenuItem mntmNewMenuItem_7 = new JMenuItem("16x16");
-		mnNewMenu_3.add(mntmNewMenuItem_7);
-		
-		JMenuItem mntmNewMenuItem_8 = new JMenuItem("24x24");
-		mnNewMenu_3.add(mntmNewMenuItem_8);
-		
-		JMenu mnNewMenu_4 = new JMenu("Color");
-		mnNewMenu_2.add(mnNewMenu_4);
-		
-		JMenuItem mntmNewMenuItem_9 = new JMenuItem("Background");
-		mnNewMenu_4.add(mntmNewMenuItem_9);
-		
-		JMenuItem mntmNewMenuItem_10 = new JMenuItem("Foreground");
-		mnNewMenu_4.add(mntmNewMenuItem_10);
+
+
 		contentPane = new JPanel();
 		setContentPane(contentPane);
 		contentPane.setLayout(new BorderLayout(0, 0));
 
+		configMenuBar();
 	}
 
 }
