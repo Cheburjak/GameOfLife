@@ -1,17 +1,28 @@
-import java.awt.EventQueue;
+import java.util.Random;
+import java.io.File;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
-import java.awt.BorderLayout;
 import javax.swing.JMenuBar;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
-import javax.swing.SwingConstants;
-import java.awt.Font;
+import javax.swing.Timer;
+import javax.swing.JOptionPane;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.JColorChooser;
+
+import java.awt.EventQueue;
+import java.awt.BasicStroke;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
-import java.awt.event.WindowEvent;
+import java.awt.event.MouseMotionAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
 
 public class MainFrame extends JFrame {
 
@@ -21,12 +32,28 @@ public class MainFrame extends JFrame {
 	private JMenu mnFile, mnGame, mnConfig, mnNewGame;
 	private JMenuItem mntmGame8x8, mntmGame16x16, mntmGame24x24, mntmPlay, mntmStop;
 	private JMenuItem mntmLoad, mntmSave, mntmExit, mntmBackground, mntmForeground;
+	private JPanel pBoard;
+	private Timer timer;
+	Random rnd = new Random();
+
+	private Game game;
+	private Color background = Color.WHITE;
+	private Color foreground = Color.RED;
+	private Color grid = Color.BLACK;
+	//TODO: cellw cellh
+	
+	private enum State {
+		PLAY, STOP
+	}
+	
+	private State state;
 
 	public static void main(String[] args) {
 		EventQueue.invokeLater(new Runnable() {
 			public void run() {
 				try {
 					MainFrame frame = new MainFrame();
+					frame.setLocationRelativeTo(null);
 					frame.setVisible(true);
 				} catch (Exception e) {
 					e.printStackTrace();
@@ -35,9 +62,143 @@ public class MainFrame extends JFrame {
 		});
 	}
 
+	private void configNewGameMenu() {
+		mntmGame8x8.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				saveGame();
+				game = new Game(8);
+				state = State.PLAY;
+			}
+		});
+		mntmGame16x16.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				saveGame();
+				game = new Game(16);
+				state = State.PLAY;
+			}
+		});
+		mntmGame24x24.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				saveGame();
+				game = new Game(24);
+				state = State.PLAY;
+			}
+		});
+	}
+
+	private void configGameMenu() {
+		mntmPlay.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				state = State.PLAY;
+			}
+		});
+		mntmStop.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				state = State.STOP;
+			}
+		});
+	}
+	
+	private void configColorMenu() {
+		mntmForeground.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Color initialColor = foreground;
+				Color chosen = JColorChooser.showDialog(null, "Change foreground color", initialColor);
+				if (chosen != null) {
+					foreground = chosen;
+					pBoard.repaint();
+				}
+			}
+		});
+
+		mntmBackground.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Color initialColor = background;
+				Color chosen = JColorChooser.showDialog(null, "Change background color", initialColor);
+				if (chosen != null) {
+					background = chosen;
+					pBoard.repaint();
+				}
+			}
+		});
+	}
+
+	private void saveGame() {
+		if (JOptionPane.showConfirmDialog(null, "Save game?", "Confirm",
+				JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+
+			JFileChooser chooser = new JFileChooser();
+			chooser.setDialogTitle("Зберегти файл");
+			chooser.setFileFilter(new FileNameExtensionFilter("Text file (*.txt)", "txt"));
+
+			int result = chooser.showSaveDialog(null);
+
+			if (result == JFileChooser.APPROVE_OPTION) {
+				File file = chooser.getSelectedFile();
+
+				if (!file.getName().toLowerCase().endsWith(".txt")) {
+					file = new File(file.getAbsolutePath() + ".txt");
+				}
+
+				// Запис даних у file
+			}
+
+		}
+	}
+
+	private void configBoard() {
+		pBoard = new JPanel() {
+			@Override
+			protected void paintComponent(Graphics g) {
+				super.paintComponent(g);
+				g.setColor(background);
+				g.fillRect(0, 0, getWidth(), getHeight());
+
+				Graphics2D g2 = (Graphics2D) g;
+				int size = game.getSize();
+
+				int width = getWidth();
+				int height = getHeight();
+
+				double cellW = width / (float) size;
+				double cellH = height / (float) size;
+
+				g2.setColor(foreground);
+				for (int row = 0; row < size; row++) {
+					for (int col = 0; col < size; col++) {
+						if (game.getCell(row, col)) {
+							g2.fillRect(
+									(int) (col * cellW), 
+									(int) (row * cellH), 
+									(int) (cellW),
+									(int) (cellH));
+						}
+					}
+				}
+
+				g2.setColor(grid);
+				g2.setStroke(new BasicStroke(1f));
+				for (int i = 1; i < size; i++) {
+					g2.drawLine(0, (int) (i * cellH), width, (int) (i * cellH));
+					g2.drawLine((int) (i * cellW), 0, (int) (i * cellW), height);
+				}
+			}
+		};
+		pBoard.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+//				game.setCell(e.getY() / game.getSize(), e.getX() / game.getSize(), true);
+				System.out.printf("{%d}:{%d}\n", e.getY() / game.getSize(), e.getX() / game.getSize());
+			}
+		});
+		
+
+
+		contentPane.add(pBoard, BorderLayout.CENTER);
+	}
+
 	private void configMenuBar() {
 		menuBar = new JMenuBar();
-		menuBar.setFont(new Font("Segoe UI", Font.BOLD, 14));
 		setJMenuBar(menuBar);
 
 		mnFile = new JMenu("File");
@@ -63,28 +224,45 @@ public class MainFrame extends JFrame {
 		mnNewGame.add(mntmGame8x8);
 		mnNewGame.add(mntmGame16x16);
 		mnNewGame.add(mntmGame24x24);
+		configNewGameMenu();
 
 		mntmPlay = new JMenuItem("Play");
 		mntmStop = new JMenuItem("Stop");
 		mnGame.add(mntmPlay);
 		mnGame.add(mntmStop);
+		configGameMenu();
 
 		mntmBackground = new JMenuItem("Background");
-		mntmForeground = new JMenuItem("Foreground");
+		mntmForeground = new JMenuItem("Cell color");
 		mnConfig.add(mntmForeground);
 		mnConfig.add(mntmBackground);
+		configColorMenu();
 	}
-	
+
 	public MainFrame() {
+
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setBounds(100, 100, 450, 300);
+		setBounds(100, 100, 617, 435);
 		setTitle("Game of life");
-		
 		contentPane = new JPanel();
 		setContentPane(contentPane);
 		contentPane.setLayout(new BorderLayout(0, 0));
 
+		game = new Game(16);
+		state = State.PLAY;
+
+		configBoard();
 		configMenuBar();
+
+		timer = new Timer(250, _ -> {
+			if (state == State.PLAY) {
+				game.next();
+			}
+			pBoard.repaint();
+		});
+		timer.setInitialDelay(0);
+		timer.setRepeats(true);
+		timer.start();
 	}
 
 }
