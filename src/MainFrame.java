@@ -21,12 +21,13 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
-import java.awt.event.MouseMotionAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseAdapter;
+import java.awt.AWTEvent;
 
 public class MainFrame extends JFrame {
 
+	private final MainFrame frame;
 	private static final long serialVersionUID = 1L;
 	private JPanel contentPane;
 	private JMenuBar menuBar;
@@ -42,12 +43,12 @@ public class MainFrame extends JFrame {
 	private Color foreground = Color.RED;
 	private Color grid = Color.BLACK;
 	private double cellW, cellH;
+	private State state;
+	private int delay = 150;
 
 	private enum State {
 		PLAY, STOP
 	}
-
-	private State state;
 
 	public static void main(String[] args) {
 		EventQueue.invokeLater(new Runnable() {
@@ -66,23 +67,23 @@ public class MainFrame extends JFrame {
 	private void configNewGameMenu() {
 		mntmGame8x8.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				saveGame();
+				saveThisGame();
 				game = new Game(8);
-				state = State.PLAY;
+				state = State.STOP;
 			}
 		});
 		mntmGame16x16.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				saveGame();
+				saveThisGame();
 				game = new Game(16);
-				state = State.PLAY;
+				state = State.STOP;
 			}
 		});
 		mntmGame24x24.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				saveGame();
+				saveThisGame();
 				game = new Game(24);
-				state = State.PLAY;
+				state = State.STOP;
 			}
 		});
 	}
@@ -124,8 +125,8 @@ public class MainFrame extends JFrame {
 		});
 	}
 
-	private void saveGame() {
-		if (JOptionPane.showConfirmDialog(null, "Save game?", "Confirm",
+	private void saveThisGame() {
+		if (JOptionPane.showConfirmDialog(null, "Save this game?", "Confirm",
 				JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
 			fileSelectAndSave();
 		}
@@ -133,15 +134,15 @@ public class MainFrame extends JFrame {
 
 	private void fileSelectAndSave() {
 		JFileChooser chooser = new JFileChooser();
-		chooser.setDialogTitle("Зберегти файл");
-		chooser.setFileFilter(new FileNameExtensionFilter("Text file (*.txt)", "txt"));
+		chooser.setDialogTitle("Save game");
+		chooser.setFileFilter(new FileNameExtensionFilter("Game file (*.game)", "game"));
 
 		int result = chooser.showSaveDialog(null);
 
 		if (result == JFileChooser.APPROVE_OPTION) {
 			File file = chooser.getSelectedFile();
-			if (!file.getName().toLowerCase().endsWith(".txt")) {
-				file = new File(file.getAbsolutePath() + ".txt");
+			if (!file.getName().toLowerCase().endsWith(".game")) {
+				file = new File(file.getAbsolutePath() + ".game");
 			}
 
 			try {
@@ -150,6 +151,27 @@ public class MainFrame extends JFrame {
 				JOptionPane.showMessageDialog(null, "File write error!", "Error", JOptionPane.ERROR_MESSAGE);
 			}
 
+		}
+	}
+	
+	private void fileSelectAndLoad() {
+		saveThisGame();
+		
+		JFileChooser chooser = new JFileChooser();
+		chooser.setDialogTitle("Load game");
+		chooser.setFileFilter(new FileNameExtensionFilter("Game file (*.game)", "game"));
+
+		int result = chooser.showOpenDialog(null);
+		if (result == JFileChooser.APPROVE_OPTION) {
+		    File file = chooser.getSelectedFile();
+		    if (file != null && file.exists() && file.isFile()) {
+		    	try {
+					game = Game.loadFromFile(file.getAbsolutePath());
+					state = State.PLAY;
+				} catch (FileNotFoundException e) {
+					JOptionPane.showMessageDialog(null, "File read error!", "Error", JOptionPane.ERROR_MESSAGE);
+				}
+		    }
 		}
 	}
 
@@ -215,6 +237,11 @@ public class MainFrame extends JFrame {
 		menuBar.add(mnConfig);
 
 		mntmLoad = new JMenuItem("Load");
+		mntmLoad.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				fileSelectAndLoad();
+			}
+		});
 		mntmSave = new JMenuItem("Save");
 		mntmSave.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -222,6 +249,12 @@ public class MainFrame extends JFrame {
 			}
 		});
 		mntmExit = new JMenuItem("Exit");
+		mntmExit.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				saveThisGame();
+				frame.dispose();
+			}
+		});
 		mnFile.add(mntmLoad);
 		mnFile.add(mntmSave);
 		mnFile.add(mntmExit);
@@ -249,7 +282,7 @@ public class MainFrame extends JFrame {
 	}
 
 	public MainFrame() {
-
+		frame = this;
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 617, 435);
 		setTitle("Game of life");
@@ -258,12 +291,12 @@ public class MainFrame extends JFrame {
 		contentPane.setLayout(new BorderLayout(0, 0));
 
 		game = new Game(16);
-		state = State.PLAY;
+		state = State.STOP;
 
 		configBoard();
 		configMenuBar();
 
-		timer = new Timer(250, _ -> {
+		timer = new Timer(delay, _ -> {
 			if (state == State.PLAY) {
 				game.next();
 			}
