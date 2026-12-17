@@ -1,24 +1,31 @@
-import java.util.concurrent.ThreadLocalRandom;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 
 public class Game {
 	private int size;
 	private boolean[][] front, back;
-	
+
 	public Game(int size) {
 		this.size = size;
 		front = new boolean[size][size];
 		back = new boolean[size][size];
 		front[0][0] = true;
-		front[0][size-1] = true;
-		front[size-1][0] = true;
-		front[size-1][size-1] = true;
-		
+		front[0][size - 1] = true;
+		front[size - 1][0] = true;
+		front[size - 1][size - 1] = true;
+
 	}
 
-	public	int getSize() {
+	public int getSize() {
 		return size;
 	}
-	
+
 	public boolean getCell(int row, int col) {
 		return front[row][col];
 	}
@@ -27,21 +34,27 @@ public class Game {
 		front[row][col] = value;
 	}
 
-	public void saveToFile(String fileName) {
-
+	public void saveToFile(String fileName) throws FileNotFoundException {
+		try (PrintWriter out = new PrintWriter(
+				new BufferedWriter(new OutputStreamWriter(new FileOutputStream(fileName), StandardCharsets.UTF_8)))) {
+			out.println(size);
+			for (int row = 0; row < size; row++) {
+				for (int col = 0; col < size; col++) {
+					out.print(front[row][col]);
+					out.print(" "); 
+				}
+				out.println(); 
+			}
+		} 
 	}
 
 	public static Game loadFromFile(String fileName) {
 		return null;
 	}
-	
+
 	public void next() {
-		int row = ThreadLocalRandom.current().nextInt(size);
-		int col = ThreadLocalRandom.current().nextInt(size);
-		
-		front[row][col] = ThreadLocalRandom.current().nextBoolean();
 	}
-	
+
 	private void swap() {
 		boolean[][] t = front;
 		front = back;

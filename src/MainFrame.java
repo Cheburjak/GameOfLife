@@ -1,5 +1,6 @@
 import java.util.Random;
 import java.io.File;
+import java.io.FileNotFoundException;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -41,11 +42,11 @@ public class MainFrame extends JFrame {
 	private Color foreground = Color.RED;
 	private Color grid = Color.BLACK;
 	private double cellW, cellH;
-	
+
 	private enum State {
 		PLAY, STOP
 	}
-	
+
 	private State state;
 
 	public static void main(String[] args) {
@@ -98,7 +99,7 @@ public class MainFrame extends JFrame {
 			}
 		});
 	}
-	
+
 	private void configColorMenu() {
 		mntmForeground.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -126,21 +127,27 @@ public class MainFrame extends JFrame {
 	private void saveGame() {
 		if (JOptionPane.showConfirmDialog(null, "Save game?", "Confirm",
 				JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+			fileSelectAndSave();
+		}
+	}
 
-			JFileChooser chooser = new JFileChooser();
-			chooser.setDialogTitle("Зберегти файл");
-			chooser.setFileFilter(new FileNameExtensionFilter("Text file (*.txt)", "txt"));
+	private void fileSelectAndSave() {
+		JFileChooser chooser = new JFileChooser();
+		chooser.setDialogTitle("Зберегти файл");
+		chooser.setFileFilter(new FileNameExtensionFilter("Text file (*.txt)", "txt"));
 
-			int result = chooser.showSaveDialog(null);
+		int result = chooser.showSaveDialog(null);
 
-			if (result == JFileChooser.APPROVE_OPTION) {
-				File file = chooser.getSelectedFile();
+		if (result == JFileChooser.APPROVE_OPTION) {
+			File file = chooser.getSelectedFile();
+			if (!file.getName().toLowerCase().endsWith(".txt")) {
+				file = new File(file.getAbsolutePath() + ".txt");
+			}
 
-				if (!file.getName().toLowerCase().endsWith(".txt")) {
-					file = new File(file.getAbsolutePath() + ".txt");
-				}
-
-				// Запис даних у file
+			try {
+				game.saveToFile(file.getAbsolutePath());
+			} catch (FileNotFoundException e) {
+				JOptionPane.showMessageDialog(null, "File write error!", "Error", JOptionPane.ERROR_MESSAGE);
 			}
 
 		}
@@ -167,11 +174,7 @@ public class MainFrame extends JFrame {
 				for (int row = 0; row < size; row++) {
 					for (int col = 0; col < size; col++) {
 						if (game.getCell(row, col)) {
-							g2.fillRect(
-									(int) (col * cellW), 
-									(int) (row * cellH), 
-									(int) (cellW),
-									(int) (cellH));
+							g2.fillRect((int) (col * cellW), (int) (row * cellH), (int) (cellW), (int) (cellH));
 						}
 					}
 				}
@@ -184,17 +187,17 @@ public class MainFrame extends JFrame {
 				}
 			}
 		};
-		
+
 		pBoard.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
-				int row =  (int)(e.getY() / cellH);
-				int col =  (int)(e.getX() / cellW);
+				int row = (int) (e.getY() / cellH);
+				int col = (int) (e.getX() / cellW);
 				game.setCell(row, col, !game.getCell(row, col));
 				pBoard.repaint();
 			}
 		});
-		
+
 		contentPane.add(pBoard, BorderLayout.CENTER);
 	}
 
@@ -213,6 +216,11 @@ public class MainFrame extends JFrame {
 
 		mntmLoad = new JMenuItem("Load");
 		mntmSave = new JMenuItem("Save");
+		mntmSave.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				fileSelectAndSave();
+			}
+		});
 		mntmExit = new JMenuItem("Exit");
 		mnFile.add(mntmLoad);
 		mnFile.add(mntmSave);
