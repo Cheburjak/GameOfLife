@@ -23,7 +23,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseAdapter;
-import java.awt.AWTEvent;
+import javax.swing.JCheckBoxMenuItem;
 
 public class MainFrame extends JFrame {
 
@@ -34,9 +34,10 @@ public class MainFrame extends JFrame {
 	private JMenu mnFile, mnGame, mnConfig, mnNewGame;
 	private JMenuItem mntmGame8x8, mntmGame16x16, mntmGame24x24, mntmPlay, mntmStop;
 	private JMenuItem mntmLoad, mntmSave, mntmExit, mntmBackground, mntmForeground;
+	private JMenuItem mntmReset;
+	private JCheckBoxMenuItem chckbxmntmGrid;
 	private JPanel pBoard;
 	private Timer timer;
-	Random rnd = new Random();
 
 	private Game game;
 	private Color background = Color.WHITE;
@@ -45,6 +46,7 @@ public class MainFrame extends JFrame {
 	private double cellW, cellH;
 	private State state;
 	private int delay = 150;
+	private boolean hasGrid = true;
 
 	private enum State {
 		PLAY, STOP
@@ -156,25 +158,25 @@ public class MainFrame extends JFrame {
 
 		}
 	}
-	
+
 	private void fileSelectAndLoad() {
 		saveThisGame();
-		
+
 		JFileChooser chooser = new JFileChooser();
 		chooser.setDialogTitle("Load game");
 		chooser.setFileFilter(new FileNameExtensionFilter("Game file (*.game)", "game"));
 
 		int result = chooser.showOpenDialog(null);
 		if (result == JFileChooser.APPROVE_OPTION) {
-		    File file = chooser.getSelectedFile();
-		    if (file != null && file.exists() && file.isFile()) {
-		    	try {
+			File file = chooser.getSelectedFile();
+			if (file != null && file.exists() && file.isFile()) {
+				try {
 					game = Game.loadFromFile(file.getAbsolutePath());
 					state = State.PLAY;
 				} catch (FileNotFoundException e) {
 					JOptionPane.showMessageDialog(null, "File read error!", "Error", JOptionPane.ERROR_MESSAGE);
 				}
-		    }
+			}
 		}
 	}
 
@@ -204,16 +206,20 @@ public class MainFrame extends JFrame {
 					}
 				}
 
-				g2.setColor(grid);
-				g2.setStroke(new BasicStroke(1f));
-				for (int i = 1; i < size; i++) {
-					g2.drawLine(0, (int) (i * cellH), width, (int) (i * cellH));
-					g2.drawLine((int) (i * cellW), 0, (int) (i * cellW), height);
+				if (hasGrid) {
+					g2.setColor(grid);
+					g2.setStroke(new BasicStroke(1f));
+					for (int i = 1; i < size; i++) {
+						g2.drawLine(0, (int) (i * cellH), width, (int) (i * cellH));
+						g2.drawLine((int) (i * cellW), 0, (int) (i * cellW), height);
+					}
+
 				}
 			}
 		};
 
 		pBoard.addMouseListener(new MouseAdapter() {
+
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				int row = (int) (e.getY() / cellH);
@@ -221,6 +227,7 @@ public class MainFrame extends JFrame {
 				game.setCell(row, col, !game.getCell(row, col));
 				pBoard.repaint();
 			}
+
 		});
 
 		contentPane.add(pBoard, BorderLayout.CENTER);
@@ -273,6 +280,14 @@ public class MainFrame extends JFrame {
 
 		mntmPlay = new JMenuItem("Play");
 		mntmStop = new JMenuItem("Stop");
+		mntmReset = new JMenuItem("Reset");
+		mntmReset.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				game.reset();
+			}
+		});
+
+		mnGame.add(mntmReset);
 		mnGame.add(mntmPlay);
 		mnGame.add(mntmStop);
 		configGameMenu();
@@ -281,6 +296,15 @@ public class MainFrame extends JFrame {
 		mntmForeground = new JMenuItem("Cell color");
 		mnConfig.add(mntmForeground);
 		mnConfig.add(mntmBackground);
+
+		chckbxmntmGrid = new JCheckBoxMenuItem("Grid");
+		chckbxmntmGrid.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				hasGrid = chckbxmntmGrid.isSelected();
+			}
+		});
+		chckbxmntmGrid.setSelected(true);
+		mnConfig.add(chckbxmntmGrid);
 		configColorMenu();
 	}
 
