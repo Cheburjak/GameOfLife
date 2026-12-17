@@ -40,7 +40,7 @@ public class MainFrame extends JFrame {
 	private Color background = Color.WHITE;
 	private Color foreground = Color.RED;
 	private Color grid = Color.BLACK;
-	//TODO: cellw cellh
+	private double cellW, cellH;
 	
 	private enum State {
 		PLAY, STOP
@@ -160,8 +160,8 @@ public class MainFrame extends JFrame {
 				int width = getWidth();
 				int height = getHeight();
 
-				double cellW = width / (float) size;
-				double cellH = height / (float) size;
+				cellW = width / (float) size;
+				cellH = height / (float) size;
 
 				g2.setColor(foreground);
 				for (int row = 0; row < size; row++) {
@@ -184,16 +184,17 @@ public class MainFrame extends JFrame {
 				}
 			}
 		};
+		
 		pBoard.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
-//				game.setCell(e.getY() / game.getSize(), e.getX() / game.getSize(), true);
-				System.out.printf("{%d}:{%d}\n", e.getY() / game.getSize(), e.getX() / game.getSize());
+				int row =  (int)(e.getY() / cellH);
+				int col =  (int)(e.getX() / cellW);
+				game.setCell(row, col, !game.getCell(row, col));
+				pBoard.repaint();
 			}
 		});
 		
-
-
 		contentPane.add(pBoard, BorderLayout.CENTER);
 	}
 
