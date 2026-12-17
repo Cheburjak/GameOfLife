@@ -126,6 +126,9 @@ public class MainFrame extends JFrame {
 	}
 
 	private void saveThisGame() {
+		if (game.isSaved()) {
+			return;
+		}
 		if (JOptionPane.showConfirmDialog(null, "Save this game?", "Confirm",
 				JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
 			fileSelectAndSave();

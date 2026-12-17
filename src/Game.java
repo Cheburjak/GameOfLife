@@ -11,16 +11,28 @@ import java.nio.charset.StandardCharsets;
 public class Game {
 	private int size;
 	private boolean[][] front, back;
+	protected boolean[][] initial;
+	boolean saved;
 
 	public Game(int size) {
+		saved = true;
 		this.size = size;
 		front = new boolean[size][size];
 		back = new boolean[size][size];
-//		front[0][0] = true;
-//		front[0][size - 1] = true;
-//		front[size - 1][0] = true;
-//		front[size - 1][size - 1] = true;
+		initial = new boolean[size][size];
+	}
 
+	public void reset() {
+		for (int row = 0; row < size; row++) {
+			for (int col = 0; col < size; col++) {
+				front[row][col] = initial[row][col];
+			}
+		}
+		saved = true;
+	}
+
+	public boolean isSaved() {
+		return saved;
 	}
 
 	public int getSize() {
@@ -32,6 +44,7 @@ public class Game {
 	}
 
 	public void setCell(int row, int col, boolean value) {
+		saved = false;
 		front[row][col] = value;
 	}
 
@@ -47,6 +60,7 @@ public class Game {
 				out.println();
 			}
 		}
+		saved = true;
 	}
 
 	public static Game loadFromFile(String fileName) throws FileNotFoundException {
@@ -56,9 +70,10 @@ public class Game {
 			Game game = new Game(size);
 			for (int row = 0; row < size; row++) {
 				for (int col = 0; col < size; col++) {
-					game.setCell(row, col, scanner.nextBoolean());
+					game.initial[row][col] = scanner.nextBoolean();
 				}
 			}
+			game.reset();
 			return game;
 		}
 	}
@@ -82,13 +97,13 @@ public class Game {
 		for (int row = 0; row < size; row++) {
 			for (int col = 0; col < size; col++) {
 				int count = counter(row, col);
+				boolean cell = false;
 				if (!front[row][col] && count == 3) {
-					back[row][col] = true;
+					cell = true;
 				} else if (front[row][col] && (count >= 2 && count <= 3)) {
-					back[row][col] = true;
-				} else {
-					back[row][col] = false;
+					cell = true;
 				}
+				back[row][col] = cell;
 			}
 		}
 		swap();
