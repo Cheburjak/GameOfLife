@@ -60,10 +60,38 @@ public class Game {
 				}
 			}
 			return game;
-		} 
+		}
+	}
+
+	private int counter(int row, int col) {
+		int c = 0;
+		for (int i = -1; i <= 1; i++) {
+			for (int j = -1; j <= 1; j++) {
+				if (front[(row + i + size) % size][(col + j + size) % size]) {
+					c++;
+				}
+			}
+		}
+		if (front[row][col]) {
+			c--;
+		}
+		return c;
 	}
 
 	public void next() {
+		for (int row = 0; row < size; row++) {
+			for (int col = 0; col < size; col++) {
+				int count = counter(row, col);
+				if (!front[row][col] && count == 3) {
+					back[row][col] = true;
+				} else if (front[row][col] && (count >= 2 && count <= 3)) {
+					back[row][col] = true;
+				} else {
+					back[row][col] = false;
+				}
+			}
+		}
+		swap();
 	}
 
 	private void swap() {
