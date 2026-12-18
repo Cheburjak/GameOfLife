@@ -24,9 +24,15 @@ import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseAdapter;
 import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JRadioButtonMenuItem;
+import javax.swing.ButtonGroup;
 
 public class MainFrame extends JFrame {
 
+	private final static int DELAY_X1 = 150;
+	private final static int DELAY_X2 = 100;
+	private final static int DELAY_X3 = 75;
+	
 	private final MainFrame frame;
 	private static final long serialVersionUID = 1L;
 	private JPanel contentPane;
@@ -47,6 +53,11 @@ public class MainFrame extends JFrame {
 	private State state;
 	private int delay = 150;
 	private boolean hasGrid = true;
+	private JMenu mnSpeed;
+	private JRadioButtonMenuItem rdbtnmntmSpeedX1;
+	private JRadioButtonMenuItem rdbtnmntmSpeedX2;
+	private JRadioButtonMenuItem rdbtnmntmSpeedX3;
+	private final ButtonGroup buttonGroup = new ButtonGroup();
 
 	private enum State {
 		PLAY, STOP
@@ -293,6 +304,37 @@ public class MainFrame extends JFrame {
 		configGameMenu();
 
 		mntmBackground = new JMenuItem("Background");
+		
+		mnSpeed = new JMenu("Speed");
+		mnConfig.add(mnSpeed);
+		
+		rdbtnmntmSpeedX1 = new JRadioButtonMenuItem("x1");
+		buttonGroup.add(rdbtnmntmSpeedX1);
+		rdbtnmntmSpeedX1.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				timer.setDelay(DELAY_X1);
+			}
+		});
+		rdbtnmntmSpeedX1.setSelected(true);
+		mnSpeed.add(rdbtnmntmSpeedX1);
+		
+		rdbtnmntmSpeedX2 = new JRadioButtonMenuItem("x2");
+		buttonGroup.add(rdbtnmntmSpeedX2);
+		rdbtnmntmSpeedX2.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				timer.setDelay(DELAY_X2);
+			}
+		});
+		mnSpeed.add(rdbtnmntmSpeedX2);
+		
+		rdbtnmntmSpeedX3 = new JRadioButtonMenuItem("x3");
+		buttonGroup.add(rdbtnmntmSpeedX3);
+		rdbtnmntmSpeedX3.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				timer.setDelay(DELAY_X3);
+			}
+		});
+		mnSpeed.add(rdbtnmntmSpeedX3);
 		mntmForeground = new JMenuItem("Cell color");
 		mnConfig.add(mntmForeground);
 		mnConfig.add(mntmBackground);
@@ -323,7 +365,7 @@ public class MainFrame extends JFrame {
 		configBoard();
 		configMenuBar();
 
-		timer = new Timer(delay, _ -> {
+		timer = new Timer(DELAY_X1, _ -> {
 			if (state == State.PLAY) {
 				game.next();
 			}
